@@ -14,7 +14,6 @@ export default function Ui({
   themeDisabled,
   onStudio,
   onPortfolio,
-  onContacts,
   onDiscuss,
 }: {
   mode: "hero" | "shelf";
@@ -23,7 +22,6 @@ export default function Ui({
   themeDisabled: boolean;
   onStudio: () => void;
   onPortfolio: () => void;
-  onContacts: () => void;
   onDiscuss: () => void;
 }) {
   const uiRef = useRef<HTMLDivElement>(null);
@@ -200,9 +198,6 @@ export default function Ui({
         </button>
         <button type="button" className="nav-tag magnetic tag-t2" onClick={onPortfolio}>
           portfolio
-        </button>
-        <button type="button" className="nav-tag magnetic tag-t3" onClick={onContacts}>
-          contacts
         </button>
         <button type="button" className="nav-tag magnetic tag-t4" data-cursor="Talk" onClick={onDiscuss}>
           discuss a project

@@ -32,29 +32,6 @@ const vTitle: React.CSSProperties = {
   maxHeight: "calc(var(--H) * 0.62)",
 };
 
-function Draft() {
-  return (
-    <span
-      style={{
-        position: "absolute",
-        right: "calc(var(--H) * 0.035)",
-        bottom: "calc(var(--H) * 0.035)",
-        border: "1.5px solid rgba(255,80,80,.85)",
-        color: "rgba(255,90,90,.95)",
-        fontFamily: "var(--font-space-mono)",
-        fontSize: "calc(var(--H) * 0.028)",
-        letterSpacing: ".16em",
-        padding: "calc(var(--H) * 0.008) calc(var(--H) * 0.016)",
-        transform: "rotate(-8deg)",
-        borderRadius: 2,
-        opacity: 0.9,
-      }}
-    >
-      DRAFT
-    </span>
-  );
-}
-
 /* 1. ProChess Academy */
 function ProChess() {
   const navy = "#0E1B3D";
@@ -696,95 +673,6 @@ function Propoint() {
   };
 }
 
-/* 8. ChessStream Africa */
-function ChessStream() {
-  const orange = "#FF6A13";
-  const black = "#0B0B0B";
-  return {
-    Spine: () => (
-      <div style={{ ...spineBase, background: orange, color: black }}>
-        <div
-          style={{
-            ...vTitle,
-            fontFamily: "var(--font-anton)",
-            fontSize: "calc(var(--H) * 0.05)",
-            letterSpacing: ".02em",
-          }}
-        >
-          CHESSSTREAM
-        </div>
-        <span style={{ width: "calc(var(--H) * 0.05)", height: "calc(var(--H) * 0.05)", borderRadius: "50%", background: black }} />
-      </div>
-    ),
-    Cover: () => (
-      <div style={{ ...coverBase, background: orange, color: black, padding: pad }}>
-        <div style={{ position: "relative", display: "flex", flexDirection: "column", height: "100%" }}>
-          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-            <span
-              style={{
-                display: "inline-flex",
-                alignItems: "center",
-                gap: "calc(var(--H) * 0.012)",
-                background: black,
-                color: "#fff",
-                fontFamily: "var(--font-space-mono)",
-                fontSize: "calc(var(--H) * 0.021)",
-                letterSpacing: ".16em",
-                padding: "calc(var(--H) * 0.012) calc(var(--H) * 0.02)",
-              }}
-            >
-              <i style={{ width: "calc(var(--H) * 0.016)", height: "calc(var(--H) * 0.016)", borderRadius: "50%", background: "#FF2D2D", display: "block" }} />
-              LIVE
-            </span>
-            <span style={{ fontFamily: "var(--font-space-mono)", fontSize: "calc(var(--H) * 0.021)" }}>AFRICA</span>
-          </div>
-          <h3
-            style={{
-              margin: "calc(var(--H) * 0.06) 0 0",
-              fontFamily: "var(--font-anton)",
-              fontWeight: 400,
-              fontSize: "calc(var(--H) * 0.155)",
-              lineHeight: 0.88,
-              textTransform: "uppercase",
-            }}
-          >
-            Chess
-            <br />
-            Stream
-          </h3>
-          <div
-            style={{
-              marginTop: "auto",
-              fontFamily: "var(--font-space-mono)",
-              fontWeight: 700,
-              fontSize: "calc(var(--H) * 0.075)",
-              letterSpacing: ".06em",
-              borderTop: `2px solid ${black}`,
-              borderBottom: `2px solid ${black}`,
-              padding: "calc(var(--H) * 0.016) 0",
-              display: "flex",
-              justifyContent: "space-between",
-            }}
-          >
-            <span>2:14</span>
-            <span>0:37</span>
-          </div>
-          <span
-            style={{
-              fontFamily: "var(--font-space-mono)",
-              fontSize: "calc(var(--H) * 0.019)",
-              letterSpacing: ".14em",
-              marginTop: "calc(var(--H) * 0.016)",
-            }}
-          >
-            TOURNAMENTS / LICHESS API
-          </span>
-        </div>
-      </div>
-    ),
-  };
-}
-
 /* 9. Openings and Endgames Trainer */
 function Trainer() {
   const green = "#1F4D3A";
@@ -963,119 +851,6 @@ function MorningMail() {
   };
 }
 
-/* 11. Photographer Portfolio */
-function Photographer() {
-  return {
-    Spine: () => (
-      <div style={{ ...spineBase, background: "#0A0A0A", color: "#EDEDED", padding: 0 }}>
-        <div style={{ width: "100%", height: "100%", backgroundImage: "repeating-linear-gradient(0deg, transparent 0 14px, #EDEDED 14px 22px)", opacity: 0.5 }} />
-        <span
-          style={{
-            position: "absolute",
-            ...vTitle,
-            fontFamily: "var(--font-archivo)",
-            fontSize: "calc(var(--H) * 0.036)",
-            mixBlendMode: "difference",
-          }}
-        >
-          PORTFOLIO
-        </span>
-      </div>
-    ),
-    Cover: () => (
-      <div style={{ ...coverBase, background: "#0A0A0A", color: "#EDEDED", padding: pad }}>
-        <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "calc(var(--H) * 0.014)", height: "48%" }} aria-hidden="true">
-          {[0.22, 0.5, 0.62, 0.34].map((o, i) => (
-            <div key={i} style={{ background: `rgba(237,237,237,${o})`, borderRadius: 1 }} />
-          ))}
-        </div>
-        <h3
-          style={{
-            margin: "auto 0 calc(var(--H) * 0.02)",
-            fontFamily: "var(--font-archivo)",
-            fontSize: "calc(var(--H) * 0.075)",
-            lineHeight: 0.95,
-            letterSpacing: "-.02em",
-            textTransform: "uppercase",
-          }}
-        >
-          Photo
-          <br />
-          grapher
-        </h3>
-        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-end" }}>
-          <span style={{ fontFamily: "var(--font-space-mono)", fontSize: "calc(var(--H) * 0.017)", letterSpacing: ".1em" }}>
-            35mm / BOOKING
-          </span>
-          <Draft />
-        </div>
-      </div>
-    ),
-  };
-}
-
-/* 12. Bumpa Alternative */
-function Bumpa() {
-  const coral = "#FF4D4D";
-  return {
-    Spine: () => (
-      <div style={{ ...spineBase, background: coral, color: "#fff" }}>
-        <div
-          style={{
-            ...vTitle,
-            fontFamily: "var(--font-bebas)",
-            fontSize: "calc(var(--H) * 0.058)",
-            letterSpacing: ".04em",
-          }}
-        >
-          BUMPA ALTERNATIVE
-        </div>
-        <svg viewBox="0 0 30 34" style={{ width: "calc(var(--H) * 0.06)" }} aria-hidden="true">
-          <path d="M5 10h20l-2 22H7z" fill="none" stroke="#fff" strokeWidth="2" />
-          <path d="M11 12V8a4 4 0 0 1 8 0v4" fill="none" stroke="#fff" strokeWidth="2" />
-        </svg>
-      </div>
-    ),
-    Cover: () => (
-      <div style={{ ...coverBase, background: coral, color: "#fff", padding: pad }}>
-        <div style={{ position: "relative", display: "flex", flexDirection: "column", height: "100%" }}>
-          <span style={{ fontFamily: "var(--font-bebas)", fontSize: "calc(var(--H) * 0.03)", letterSpacing: ".18em" }}>
-            SALES PLATFORM
-          </span>
-          <h3
-            style={{
-              margin: "calc(var(--H) * 0.04) 0 0",
-              fontFamily: "var(--font-bebas)",
-              fontWeight: 400,
-              fontSize: "calc(var(--H) * 0.125)",
-              lineHeight: 0.86,
-              letterSpacing: ".01em",
-            }}
-          >
-            Bumpa
-            <br />
-            Alternative
-          </h3>
-          <svg
-            viewBox="0 0 80 86"
-            style={{ width: "calc(var(--H) * 0.24)", margin: "auto 0 calc(var(--H) * 0.02)" }}
-            aria-hidden="true"
-          >
-            <path d="M14 26h52l-5 54H19z" fill="none" stroke="#fff" strokeWidth="2.4" />
-            <path d="M30 30V20a10 10 0 0 1 20 0v10" fill="none" stroke="#fff" strokeWidth="2.4" />
-          </svg>
-          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-end" }}>
-            <span style={{ fontFamily: "var(--font-bebas)", fontSize: "calc(var(--H) * 0.026)", letterSpacing: ".14em" }}>
-              FOR NIGERIAN OWNERS
-            </span>
-            <Draft />
-          </div>
-        </div>
-      </div>
-    ),
-  };
-}
-
 const registry: Record<string, Art> = {
   "prochess-academy": ProChess(),
   "phamus-vogue": Phamus(),
@@ -1084,11 +859,8 @@ const registry: Record<string, Art> = {
   "uyi-anam-nkwa": Uyi(),
   pronexus: Pronexus(),
   "propoint-transport": Propoint(),
-  "chessstream-africa": ChessStream(),
   "openings-endgames-trainer": Trainer(),
   morningmail: MorningMail(),
-  "photographer-portfolio": Photographer(),
-  "bumpa-alternative": Bumpa(),
 };
 
 /** Fallback for books added later in the admin. */
@@ -1129,7 +901,6 @@ function generic(project: Project): Art {
         <span style={{ fontFamily: "var(--font-inter-tight)", fontSize: "calc(var(--H) * 0.019)", letterSpacing: ".16em", textTransform: "uppercase" }}>
           {project.status}
         </span>
-        {project.status === "Concept" ? <Draft /> : null}
       </div>
     ),
   };

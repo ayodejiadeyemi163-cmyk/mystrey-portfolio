@@ -2,7 +2,7 @@
 
 import { ArrowUpRight, Lock, X } from "lucide-react";
 import { useEffect, useRef } from "react";
-import type { Project } from "@/lib/projects-seed";
+import { safeUrl, type Project } from "@/lib/projects-seed";
 
 const CASE_SLUGS = new Set(["love-cottage", "phamus-vogue"]);
 
@@ -236,19 +236,21 @@ export default function Detail({
                 ))}
               </div>,
               <div key="actions" style={{ display: "flex", flexWrap: "wrap", gap: 10, marginTop: 26 }}>
-                {project.url ? (
+                {safeUrl(project.url) ? (
                   <a
                     className="btn btn-primary btn-slide"
-                    href={project.url}
+                    href={safeUrl(project.url) ?? undefined}
                     target="_blank"
                     rel="noopener noreferrer"
                     onClick={(event) => {
                       event.currentTarget.style.transformOrigin = "left";
                     }}
                   >
-                    <span className="label">View live site</span>
+                    <span className="label">
+                      {project.status === "Live" ? "View live site" : "View preview"}
+                    </span>
                     <span className="label-dup" aria-hidden="true">
-                      View live site
+                      {project.status === "Live" ? "View live site" : "View preview"}
                     </span>
                     <ArrowUpRight size={16} aria-hidden="true" style={{ position: "relative", zIndex: 2 }} />
                   </a>

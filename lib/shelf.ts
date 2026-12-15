@@ -6,8 +6,6 @@
  * F  = arc length of r when the covers swing open near the centre.
  */
 
-export const COPIES = 3;
-
 export function smoothstep(t: number): number {
   const x = Math.min(1, Math.max(0, t));
   return x * x * (3 - 2 * x);
@@ -20,7 +18,7 @@ export function wrapCentered(value: number, count: number): number {
   return r;
 }
 
-export function rel(v: number, s: number, count = 36): number {
+export function rel(v: number, s: number, count: number): number {
   return wrapCentered(v - s, count);
 }
 
@@ -100,20 +98,20 @@ export function bookTransform(
   geo: Geometry,
   v: number,
   s: number,
-  opts: { centreIndex: number; tiltX: number; tiltY: number; lift: number; breathe?: number },
+  count: number,
+  opts: { tiltX: number; tiltY: number; lift: number },
 ) {
   const { H, U, P } = geo;
-  const r = rel(v, s);
+  const r = rel(v, s, count);
   const o = smoothstep(Math.max(0, 1 - Math.abs(r)));
   const u = geo.F(r);
   const hidden = Math.abs(u) > U * 1.95;
   const sc = geo.scl(u);
   const k = 1 / sc;
-  const breathe = opts.breathe ?? 0;
   const z = P * (1 - k) + o * H * 0.1;
   const x = geo.xsc(u) * k;
-  const y =
-    (H * 0.5 * (1 - sc) * 0.42 + o * H * 0.012 - opts.lift * H * 0.05 + breathe) * k;
+  /* One baseline: every book has the same centre line. Only the hover lift moves a book. */
+  const y = -opts.lift * H * 0.05 * k;
   const rotateY =
     -Math.sign(u) * Math.min(1, Math.abs(u) / U) * 26 * (1 - o) + 90 * o + opts.tiltY * o;
   const rotateX = opts.tiltX * o;

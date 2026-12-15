@@ -185,6 +185,11 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           {children}
         </ThemeProvider>
         <div className="grain" aria-hidden="true" />
+        <noscript
+          dangerouslySetInnerHTML={{
+            __html: "<style>.curtain{display:none!important}.pre{opacity:1!important}</style>",
+          }}
+        />
       </body>
     </html>
   );

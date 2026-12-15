@@ -7,26 +7,37 @@ import type { Project } from "@/lib/projects-seed";
 import { track } from "@/lib/analytics";
 import Dive, { type DiveHandle } from "./Dive";
 import Frame, { Wordmark } from "./Frame";
+import ShelfBoundary from "./ShelfBoundary";
 import Ui from "./Ui";
 
-/* These three only show after a dive or a click, so they stay out of the first load. */
+/* These stay out of the first load. The List view is also the shelf fallback. */
 const Shelf = dynamic(() => import("./Shelf"), { ssr: false });
 const Detail = dynamic(() => import("./Detail"), { ssr: false });
 const ContactSheet = dynamic(() => import("./ContactSheet"), { ssr: false });
+const ListView = dynamic(() => import("./ListView"), { ssr: false });
+const ShelfFallback = dynamic(
+  () => import("./ListView").then((mod) => ({ default: mod.ShelfFallback })),
+  { ssr: false },
+);
 
 type Mode = "hero" | "shelf";
+
+/* the last stroke ends at 120 + 29 * 38 + 440 ms */
+const DRAW_MS = 1760;
+const FAILSAFE_MS = 3000;
 
 const wait = (ms: number) => new Promise<void>((resolve) => window.setTimeout(resolve, ms));
 
 export default function Experience({ projects }: { projects: Project[] }) {
   const [mode, setMode] = useState<Mode>("hero");
-  const [transition, setTransition] = useState<null | "in" | "out">(null);
   const [entered, setEntered] = useState(false);
-  const [curtain, setCurtain] = useState(false);
+  const [curtainUp, setCurtainUp] = useState(true);
   const [diving, setDiving] = useState(false);
-  const [active, setActive] = useState(1);
+  const [diveMounted, setDiveMounted] = useState(false);
+  const [active, setActive] = useState(Math.min(1, Math.max(0, projects.length - 1)));
   const [detail, setDetail] = useState<{ index: number; rect: DOMRect | null } | null>(null);
   const [contact, setContact] = useState<{ prefill: string; focus: "wa" | "form" } | null>(null);
+  const [listOpen, setListOpen] = useState(false);
 
   const rootRef = useRef<HTMLDivElement>(null);
   const frameRef = useRef<HTMLDivElement>(null);
@@ -56,28 +67,30 @@ export default function Experience({ projects }: { projects: Project[] }) {
     };
   }, []);
 
-  /* entrance */
+  /*
+   * Entrance.
+   * The curtain and a fully drawn scribble are in the server HTML.
+   * The draw-on only runs when the draw class is set here, under the curtain.
+   * The curtain lifts when the plate and cutout are decoded, fonts are ready and
+   * the draw has finished. A 3 second failsafe lifts it with the scribble drawn.
+   */
   useEffect(() => {
+    const root = rootRef.current;
+    if (!root) return;
+    let cancelled = false;
+    let done = false;
     let seen = false;
     try {
       seen = sessionStorage.getItem("mystrey-entrance") === "1";
     } catch {
       seen = false;
     }
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const draw = !seen && !reduced;
 
-    let cancelled = false;
-    const run = () => {
-      if (cancelled) return;
+    const runEntrance = () => {
       setEntered(true);
-      try {
-        sessionStorage.setItem("mystrey-entrance", "1");
-      } catch {
-        // ignore
-      }
-      const root = rootRef.current;
-      if (!root) return;
       root.setAttribute("data-in", "1");
-      const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
       if (reduced) {
         root.querySelectorAll<HTMLElement>(".pre").forEach((el) => {
           el.style.opacity = "1";
@@ -85,7 +98,7 @@ export default function Experience({ projects }: { projects: Project[] }) {
         return;
       }
 
-      const letters = Array.from(root.querySelectorAll<HTMLElement>(".wm span, .wm-mobile span"));
+      const letters = Array.from(root.querySelectorAll<HTMLElement>(".wm span"));
       letters.forEach((letter, index) => {
         letter.animate(
           [
@@ -122,9 +135,6 @@ export default function Experience({ projects }: { projects: Project[] }) {
         );
       }
 
-      const scratch = root.querySelector<HTMLElement>(".scratch");
-      if (scratch) scratch.style.opacity = "1";
-
       root.querySelectorAll<HTMLElement>(".plate, .cutout").forEach((layer) => {
         layer.animate([{ opacity: 0 }, { opacity: 1 }], {
           duration: 900,
@@ -133,28 +143,65 @@ export default function Experience({ projects }: { projects: Project[] }) {
           fill: "backwards",
         });
       });
-
-      window.setTimeout(() => {
-        setCurtain(false);
-      }, seen ? 0 : 160);
     };
 
-    const failsafe = window.setTimeout(run, 4000);
-    const fonts = document.fonts?.ready ?? Promise.resolve();
-    const plate = new Promise<void>((resolve) => {
-      const img = new window.Image();
-      img.onload = () => resolve();
-      img.onerror = () => resolve();
-      img.src = "/hero/plate.png";
-      if (img.complete) resolve();
-    });
-
-    Promise.race([Promise.all([fonts, plate]), wait(2500)]).then(() => {
-      if (cancelled) return;
+    const lift = () => {
+      if (done || cancelled) return;
+      done = true;
       window.clearTimeout(failsafe);
-      if (!seen) setCurtain(true);
-      run();
-    });
+      runEntrance();
+      try {
+        sessionStorage.setItem("mystrey-entrance", "1");
+      } catch {
+        // ignore
+      }
+      const el = curtainRef.current;
+      const finish = () => {
+        if (!cancelled) setCurtainUp(false);
+      };
+      if (!el || reduced) {
+        finish();
+        return;
+      }
+      el.animate([{ transform: "translateY(0)" }, { transform: "translateY(-100%)" }], {
+        duration: 700,
+        easing: "cubic-bezier(.76,0,.18,1)",
+        fill: "forwards",
+      }).finished.then(finish, finish);
+    };
+
+    const failsafe = window.setTimeout(() => {
+      // Failsafe: fully drawn scribble, then lift.
+      root.dataset.draw = "3";
+      lift();
+    }, FAILSAFE_MS);
+
+    const decodeHero = async () => {
+      const imgs = Array.from(root.querySelectorAll<HTMLImageElement>(".plate img, .cutout img"));
+      await Promise.all(
+        imgs.map((img) =>
+          typeof img.decode === "function" ? img.decode().catch(() => undefined) : Promise.resolve(),
+        ),
+      );
+    };
+    const fonts = document.fonts?.ready ?? Promise.resolve();
+
+    const run = async () => {
+      if (draw) {
+        root.dataset.draw = "1";
+        void root.offsetWidth;
+        window.requestAnimationFrame(() => {
+          if (cancelled) return;
+          root.dataset.draw = "2";
+        });
+      }
+      await Promise.all([fonts, decodeHero()]);
+      if (cancelled) return;
+      if (draw) await new Promise<void>((resolve) => window.setTimeout(resolve, DRAW_MS));
+      if (cancelled) return;
+      lift();
+    };
+    void run();
 
     return () => {
       cancelled = true;
@@ -162,36 +209,30 @@ export default function Experience({ projects }: { projects: Project[] }) {
     };
   }, []);
 
-  useEffect(() => {
-    if (!curtain) return;
-    const el = curtainRef.current;
-    if (!el) return;
-    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (reduced) {
-      setCurtain(false);
-      return;
+  const waitForDive = useCallback(async () => {
+    for (let i = 0; i < 40; i += 1) {
+      if (diveRef.current) return diveRef.current;
+      await wait(16);
     }
-    el.animate([{ transform: "translateY(0)" }, { transform: "translateY(-100%)" }], {
-      duration: 700,
-      easing: "cubic-bezier(.76,0,.18,1)",
-      fill: "forwards",
-    });
-  }, [curtain]);
+    return diveRef.current;
+  }, []);
 
   const enterShelf = useCallback(
     async (origin: string) => {
       if (busy.current || mode === "shelf") return;
       busy.current = true;
       track("dive_start", { source: origin });
-      setTransition("in");
       setDiving(true);
+      setDiveMounted(true);
       pausedRef.current = true;
       rootRef.current?.setAttribute("data-diving", "1");
       try {
-        await diveRef.current?.enter(() => setMode("shelf"));
+        const dive = await waitForDive();
+        if (dive) await dive.enter(() => setMode("shelf"));
+        else setMode("shelf");
       } finally {
         setDiving(false);
-        setTransition(null);
+        setDiveMounted(false);
         rootRef.current?.removeAttribute("data-diving");
         pausedRef.current = false;
         window.setTimeout(() => {
@@ -208,14 +249,17 @@ export default function Experience({ projects }: { projects: Project[] }) {
       busy.current = true;
       setDetail(null);
       setContact(null);
-      setTransition("out");
+      setListOpen(false);
       setDiving(true);
+      setDiveMounted(true);
       rootRef.current?.setAttribute("data-diving", "1");
       try {
-        await diveRef.current?.exit(() => setMode("hero"));
+        const dive = await waitForDive();
+        if (dive) await dive.exit(() => setMode("hero"));
+        else setMode("hero");
       } finally {
-        setTransition(null);
         setDiving(false);
+        setDiveMounted(false);
         rootRef.current?.removeAttribute("data-diving");
         pausedRef.current = false;
         window.setTimeout(() => {
@@ -322,32 +366,29 @@ export default function Experience({ projects }: { projects: Project[] }) {
     lastFocus.current?.focus?.();
   }, []);
 
-  const activeProject = projects[Math.min(active, projects.length - 1)];
+  const activeProject = projects[Math.min(active, projects.length - 1)] ?? projects[0];
 
   return (
-    <div
-      className="experience"
-      ref={rootRef}
-      data-mode={mode}
-      data-diving={diving ? "1" : "0"}
-    >
-      <Frame
-        transformRef={transformRef}
-        pausedRef={pausedRef}
-        frameRef={frameRef}
-        lidRef={lidRef}
-      />
+    <div className="experience" ref={rootRef} data-mode={mode} data-diving={diving ? "1" : "0"}>
+      <Frame transformRef={transformRef} pausedRef={pausedRef} frameRef={frameRef} lidRef={lidRef} />
 
       <Wordmark mobile />
 
       {mode === "shelf" ? (
-        <Shelf
-          projects={projects}
-          visible={mode === "shelf"}
-          onActiveChange={setActive}
-          onOpen={openDetail}
-          onStepPastStart={() => void exitShelf("start")}
-        />
+        <ShelfBoundary fallback={<ShelfFallback projects={projects} onOpen={openDetail} />}>
+          <Shelf
+            projects={projects}
+            visible={mode === "shelf"}
+            paused={Boolean(detail || contact || listOpen)}
+            onActiveChange={setActive}
+            onOpen={openDetail}
+            onList={() => setListOpen(true)}
+          />
+        </ShelfBoundary>
+      ) : null}
+
+      {mode === "shelf" && listOpen ? (
+        <ListView projects={projects} onOpen={openDetail} onClose={() => setListOpen(false)} />
       ) : null}
 
       <Ui
@@ -357,11 +398,10 @@ export default function Experience({ projects }: { projects: Project[] }) {
         themeDisabled={diving}
         onStudio={() => void exitShelf("studio")}
         onPortfolio={() => void enterShelf("tag")}
-        onContacts={() => openContact("wa")}
         onDiscuss={() => openContact("form")}
       />
 
-      <Dive ref={diveRef} transformRef={transformRef} frameRef={frameRef} />
+      {diveMounted ? <Dive ref={diveRef} transformRef={transformRef} frameRef={frameRef} /> : null}
 
       {detail ? (
         <Detail
@@ -377,12 +417,10 @@ export default function Experience({ projects }: { projects: Project[] }) {
         />
       ) : null}
 
-      {contact ? (
-        <ContactSheet prefill={contact.prefill} focus={contact.focus} onClose={closeContact} />
-      ) : null}
+      {contact ? <ContactSheet prefill={contact.prefill} focus={contact.focus} onClose={closeContact} /> : null}
 
-      {curtain ? (
-        <div className="curtain pre" ref={curtainRef} style={{ opacity: 1 }}>
+      {curtainUp ? (
+        <div className="curtain" ref={curtainRef} aria-hidden="true">
           Mystrey
         </div>
       ) : null}
@@ -390,7 +428,9 @@ export default function Experience({ projects }: { projects: Project[] }) {
       <ConsentBanner ready={entered} />
 
       <span className="sr-only" aria-live="polite">
-        {mode === "shelf" ? `Shelf open. ${activeProject.name}. ${activeProject.status}.` : ""}
+        {mode === "shelf" && activeProject
+          ? `Shelf open. ${activeProject.name}. ${activeProject.status}.`
+          : ""}
       </span>
     </div>
   );

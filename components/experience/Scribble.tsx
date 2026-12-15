@@ -85,7 +85,7 @@ export default function Scribble() {
     <button
       ref={root}
       type="button"
-      className={`scratch pre${open ? " jitter" : ""}`}
+      className={`scratch${open ? " jitter" : ""}`}
       data-open={open ? "1" : "0"}
       data-cursor="Meet"
       aria-label="Meet Mystrey, opens WhatsApp"
@@ -114,7 +114,7 @@ export default function Scribble() {
             strokeWidth={stroke.w}
             pathLength={1}
             className="scratch-line"
-            style={{ transitionDelay: `${1400 + index * 45}ms` }}
+            style={{ "--d": `${120 + index * 38}ms` } as React.CSSProperties}
           />
         ))}
       </svg>

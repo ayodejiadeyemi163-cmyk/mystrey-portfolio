@@ -84,7 +84,7 @@ export const projectsSeed: Project[] = [
     colour: "#4B1F6F",
     description: "Bead-making brand site with product uploads and a 3D hero.",
     tags: ["Next.js", "Tailwind", "Admin panel", "3D"],
-    url: null,
+    url: "https://uyi-anam-nkwa.vercel.app",
     screenshot_url: null,
     sort_order: 5,
     published: true,
@@ -116,19 +116,6 @@ export const projectsSeed: Project[] = [
     published: true,
   },
   {
-    slug: "chessstream-africa",
-    name: "ChessStream Africa",
-    category: "Platform",
-    status: "In build",
-    colour: "#FF6A13",
-    description: "Live broadcasting platform for African tournaments on the Lichess API.",
-    tags: ["Lichess API", "Next.js", "Vercel"],
-    url: null,
-    screenshot_url: null,
-    sort_order: 8,
-    published: true,
-  },
-  {
     slug: "openings-endgames-trainer",
     name: "Openings and Endgames Trainer",
     category: "App",
@@ -136,9 +123,9 @@ export const projectsSeed: Project[] = [
     colour: "#1F4D3A",
     description: "Training app with paid access through Opay.",
     tags: ["Opay"],
-    url: null,
+    url: "https://prochess-v2-ashen.vercel.app",
     screenshot_url: null,
-    sort_order: 9,
+    sort_order: 8,
     published: true,
   },
   {
@@ -151,36 +138,16 @@ export const projectsSeed: Project[] = [
     tags: ["Python", "FastAPI"],
     url: null,
     screenshot_url: null,
-    sort_order: 10,
-    published: true,
-  },
-  {
-    slug: "photographer-portfolio",
-    name: "Photographer Portfolio",
-    category: "Website",
-    status: "Concept",
-    colour: "#111111",
-    description: "Booking site that syncs new photos from Instagram.",
-    tags: ["Booking"],
-    url: null,
-    screenshot_url: null,
-    sort_order: 11,
-    published: true,
-  },
-  {
-    slug: "bumpa-alternative",
-    name: "Bumpa Alternative",
-    category: "Platform",
-    status: "Concept",
-    colour: "#FF4D4D",
-    description: "Business website and sales platform for Nigerian owners.",
-    tags: ["E-commerce", "Next.js", "Admin panel"],
-    url: null,
-    screenshot_url: null,
-    sort_order: 12,
+    sort_order: 9,
     published: true,
   },
 ];
+
+/** Only https links are shown on the site. Anything else is treated as no link. */
+export function safeUrl(url: string | null | undefined): string | null {
+  if (!url) return null;
+  return /^https:\/\//i.test(url.trim()) ? url.trim() : null;
+}
 
 export function sortProjects(list: Project[]): Project[] {
   return [...list].sort((a, b) => {

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { headers } from "next/headers";
 import Experience from "@/components/experience/Experience";
 import { getPublishedProjects } from "@/lib/projects";
+import { safeUrl } from "@/lib/projects-seed";
 
 export const metadata: Metadata = {
   title: "Mystrey: Web Developer in Lagos, Nigeria",
@@ -79,9 +80,9 @@ export default async function HomePage() {
               <p>
                 {project.description} Status: {project.status}. Category: {project.category}.
               </p>
-              {project.url ? (
-                <a href={project.url} rel="noopener noreferrer">
-                  Visit {project.name}
+              {safeUrl(project.url) ? (
+                <a href={safeUrl(project.url) ?? undefined} target="_blank" rel="noopener noreferrer">
+                  {project.status === "Live" ? "View live site" : "View preview"}: {project.name}
                 </a>
               ) : (
                 <p>Private build.</p>

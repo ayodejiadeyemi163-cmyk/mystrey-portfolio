@@ -10,10 +10,10 @@ export const FRAME_H = 960;
  * handles until the outline sits on the lid, then paste the new values here.
  */
 export const LID_QUAD: [Pt, Pt, Pt, Pt] = [
-  { x: 475, y: 562 }, // top left
-  { x: 967, y: 557 }, // top right
-  { x: 961, y: 815 }, // bottom right
-  { x: 467, y: 811 }, // bottom left
+  { x: 908, y: 547 }, // top left
+  { x: 1169, y: 526 }, // top right
+  { x: 1114, y: 738 }, // bottom right
+  { x: 854, y: 781 }, // bottom left
 ];
 
 export const LID_ASPECT = 1.6;

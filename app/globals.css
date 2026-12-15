@@ -163,7 +163,7 @@ html.no-scroll body {
   z-index: 5;
   opacity: 0;
   pointer-events: none;
-  clip-path: polygon(475px 562px, 967px 557px, 961px 815px, 467px 811px);
+  clip-path: polygon(908px 547px, 1169px 526px, 1114px 738px, 854px 781px);
 }
 
 .experience[data-diving="1"] .lid {
@@ -314,10 +314,10 @@ html.no-scroll body {
 /* --------------------------------- scribble -------------------------------- */
 .scratch {
   position: absolute;
-  left: 601px;
-  top: 92px;
-  width: 234px;
-  height: 304px;
+  left: 603px;
+  top: 100px;
+  width: 230px;
+  height: 300px;
   z-index: 6;
   border: 0;
   padding: 0;
@@ -342,18 +342,47 @@ html.no-scroll body {
   filter: url(#scratch-rough);
 }
 
-/* the solid scrawl that seals the face, so no feature can show through */
+/* the solid scrawl that seals the face, so no feature can show through.
+   Default (server HTML, no JS, reduced motion, failsafe): fully drawn. */
 .scratch .scratch-fill {
   fill: color-mix(in srgb, var(--scribble) 86%, var(--paper));
   stroke: color-mix(in srgb, var(--scribble) 86%, var(--paper));
   stroke-width: 6;
   stroke-linejoin: round;
-  opacity: 0;
-  transition: opacity 420ms ease-out 1150ms;
+  opacity: 1;
+  transition: none;
 }
 
-.experience[data-in="1"] .scratch .scratch-fill {
+/* draw-on, only under the curtain */
+.experience[data-draw="1"] .scratch-line {
+  stroke-dashoffset: 1;
+  transition: none;
+}
+
+.experience[data-draw="1"] .scratch .scratch-fill {
+  opacity: 0;
+  transition: none;
+}
+
+.experience[data-draw="2"] .scratch-line {
+  stroke-dashoffset: 0;
+  transition: stroke-dashoffset 440ms ease-out;
+  transition-delay: var(--d, 0ms);
+}
+
+.experience[data-draw="2"] .scratch .scratch-fill {
   opacity: 1;
+  transition: opacity 420ms ease-out 560ms;
+}
+
+.experience[data-draw="3"] .scratch-line {
+  stroke-dashoffset: 0;
+  transition: none;
+}
+
+.experience[data-draw="3"] .scratch .scratch-fill {
+  opacity: 1;
+  transition: none;
 }
 
 .scratch.jitter {
@@ -758,14 +787,36 @@ html.no-scroll body {
   z-index: 10;
   perspective: 1400px;
   perspective-origin: 50% 50%;
-  touch-action: pan-y;
+  touch-action: none;
   transition: opacity 400ms ease;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.shelf-hits {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.hit {
+  position: absolute;
+  left: 0;
+  top: 0;
+  background: transparent;
+  pointer-events: auto;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: none;
 }
 
 .shelf-stage {
   position: absolute;
   left: 50%;
-  top: 41%;
+  top: 50%;
   width: 0;
   height: 0;
   transform-style: preserve-3d;
@@ -782,6 +833,8 @@ html.no-scroll body {
   border: 0;
   background: none;
   padding: 0;
+  margin: 0;
+  pointer-events: none;
   will-change: transform;
 }
 
@@ -1592,7 +1645,7 @@ html.no-scroll body {
 .curtain {
   position: fixed;
   inset: 0;
-  z-index: 50;
+  z-index: 100;
   display: grid;
   place-items: center;
   background: var(--sky);
@@ -1951,14 +2004,11 @@ html.no-scroll body {
 }
 
 /* --------------------------------- extras -------------------------------- */
+/* Default: fully drawn (server HTML, no JS, reduced motion, failsafe). */
 .scratch-line {
   stroke-dasharray: 1;
-  stroke-dashoffset: 1;
-  transition: stroke-dashoffset 700ms ease-out;
-}
-
-.experience[data-in="1"] .scratch-line {
   stroke-dashoffset: 0;
+  transition: none;
 }
 
 .experience[data-in="1"] .pre {
@@ -2089,5 +2139,283 @@ html.no-scroll body {
   .cursor,
   .spotlight {
     display: none !important;
+  }
+}
+
+/* --------------------------------- list view ------------------------------- */
+.list-toggle {
+  position: fixed;
+  left: calc(30 * var(--n));
+  top: calc(54 * var(--n));
+  z-index: 22;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: calc(34 * var(--n));
+  padding: 0 calc(13 * var(--n));
+  border-radius: 2px;
+  border: 0;
+  background: var(--sheet);
+  color: var(--ink);
+  font-weight: 650;
+  font-size: calc(14 * var(--n));
+  box-shadow: 0 calc(3 * var(--n)) 0 var(--rim), 0 calc(6 * var(--n)) calc(14 * var(--n)) rgba(10, 13, 20, 0.14);
+  cursor: pointer;
+  transition: transform 200ms ease;
+}
+
+.list-toggle:hover {
+  transform: translateY(calc(-2 * var(--n)));
+}
+
+.list-toggle svg {
+  width: calc(16 * var(--n));
+  height: calc(16 * var(--n));
+}
+
+.project-list {
+  position: fixed;
+  inset: 0;
+  z-index: 26;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  background: var(--paper);
+  color: var(--ink);
+  padding: 22px 20px 80px;
+}
+
+.project-list-closed {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 16px;
+  text-align: center;
+}
+
+.list-head {
+  position: sticky;
+  top: -22px;
+  z-index: 2;
+  max-width: 880px;
+  margin: 0 auto 16px;
+  padding: 22px 0 12px;
+  background: var(--paper);
+  border-bottom: 1px solid var(--line);
+}
+
+.list-head-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.list-head-row h2 {
+  margin: 0;
+  font-size: clamp(26px, 4vw, 42px);
+  font-weight: 650;
+  letter-spacing: -0.02em;
+  line-height: 1.05;
+}
+
+.list-close {
+  flex: 0 0 auto;
+}
+
+.list-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.chip-btn {
+  border: 1px solid var(--line);
+  background: var(--sheet);
+  color: var(--ink);
+  border-radius: 999px;
+  padding: 8px 15px;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 180ms ease, color 180ms ease;
+}
+
+.chip-btn[data-on="1"] {
+  background: var(--blue);
+  border-color: transparent;
+  color: #fff;
+}
+
+.dark .chip-btn[data-on="1"] {
+  color: #06101c;
+}
+
+.list-cards {
+  max-width: 880px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.list-empty {
+  margin: 24px 0;
+  color: var(--muted);
+}
+
+.list-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: var(--sheet);
+  color: var(--ink);
+}
+
+.list-card-body {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 8px;
+  border: 0;
+  border-radius: 3px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.list-card-body:hover {
+  background: color-mix(in srgb, var(--ink) 5%, transparent);
+}
+
+.list-cover {
+  position: relative;
+  flex: 0 0 auto;
+  display: block;
+  width: calc(var(--H) * 474 / 900);
+  height: var(--H);
+  border-radius: 2px;
+  overflow: hidden;
+  box-shadow: 0 6px 16px rgba(10, 13, 20, 0.18);
+  --shade: 0;
+}
+
+.list-cover-in {
+  position: absolute;
+  inset: 0;
+  display: block;
+}
+
+.list-text {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.list-title {
+  font-size: clamp(18px, 2.2vw, 24px);
+  font-weight: 650;
+  letter-spacing: -0.015em;
+  line-height: 1.1;
+  color: var(--blue);
+}
+
+.list-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.list-meta .status-badge i {
+  display: block;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--blue);
+}
+
+.list-cat {
+  font-size: 11px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.list-desc {
+  font-size: 14.5px;
+  line-height: 1.4;
+  color: var(--ink);
+}
+
+.list-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.list-action {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  white-space: nowrap;
+  text-decoration: none;
+}
+
+@media (max-width: 820px) {
+  .list-toggle {
+    left: 12px;
+    top: 48px;
+    height: 30px;
+    padding: 0 11px;
+    font-size: 13px;
+    box-shadow: 0 2px 0 var(--rim), 0 3px 8px rgba(10, 13, 20, 0.12);
+  }
+
+  .list-toggle svg {
+    width: 15px;
+    height: 15px;
+  }
+}
+
+@media (max-width: 640px) {
+  .project-list {
+    padding: 14px 12px 80px;
+  }
+
+  .list-head {
+    top: -14px;
+    padding: 14px 0 10px;
+  }
+
+  .list-card {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .list-card-body {
+    align-items: flex-start;
+    gap: 12px;
+  }
+
+  .list-cover {
+    --H: 104px !important;
+  }
+
+  .list-action {
+    width: 100%;
+    min-height: 44px;
   }
 }

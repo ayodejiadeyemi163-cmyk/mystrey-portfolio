@@ -43,15 +43,31 @@ function sameOrigin(request: Request) {
   const origin = request.headers.get("origin");
   if (!origin) return false;
   const allowed = new Set<string>();
-  const configured = process.env.NEXT_PUBLIC_SITE_URL;
-  if (configured) allowed.add(new URL(configured).origin);
-  try {
-    allowed.add(new URL(request.url).origin);
-  } catch {
-    // ignore
-  }
+  const add = (value: string | null | undefined, scheme = "https") => {
+    if (!value) return;
+    try {
+      const url = new URL(/^https?:\/\//i.test(value) ? value : `${scheme}://${value}`);
+      allowed.add(url.origin);
+    } catch {
+      // Ignore a value that is not a URL.
+    }
+  };
+  add(process.env.NEXT_PUBLIC_SITE_URL);
+  add("https://mystrey.vercel.app");
+  add(process.env.VERCEL_URL);
+  add(process.env.VERCEL_PROJECT_PRODUCTION_URL);
+  add(process.env.VERCEL_BRANCH_URL);
+  add(request.url);
   const host = request.headers.get("host");
-  if (host) allowed.add(`${new URL(request.url).protocol}//${host}`);
+  if (host) {
+    add(host, "https");
+    add(request.headers.get("x-forwarded-proto") === "http" ? `http://${host}` : `https://${host}`);
+  }
+  if (process.env.NODE_ENV !== "production") {
+    add("http://localhost:3000");
+    add("http://127.0.0.1:3000");
+    if (origin.startsWith("http://localhost:") || origin.startsWith("http://127.0.0.1:")) allowed.add(origin);
+  }
   return allowed.has(origin);
 }
 
