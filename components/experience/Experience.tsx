@@ -230,6 +230,8 @@ export default function Experience({ projects }: { projects: Project[] }) {
         const dive = await waitForDive();
         if (dive) await dive.enter(() => setMode("shelf"));
         else setMode("shelf");
+        /* Leave focus on the page so Enter opens the centre book straight away. */
+        if (document.activeElement instanceof HTMLElement) document.activeElement.blur();
       } finally {
         setDiving(false);
         setDiveMounted(false);

@@ -25,7 +25,7 @@ function clean(row: Record<string, unknown>): Project {
 async function loadPublished(): Promise<Project[]> {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
-  if (!url || !key) return sortProjects(projectsSeed);
+  if (!url || !key) return sortProjects(projectsSeed.filter((project) => project.published));
 
   try {
     const supabase = createClient(url, key, {
