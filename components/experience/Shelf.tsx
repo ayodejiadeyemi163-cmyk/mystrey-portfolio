@@ -482,7 +482,13 @@ export default function Shelf({
         event.preventDefault();
         step(-1);
       } else if (event.key === "Enter") {
-        if (el?.closest("button, a") && !el.closest(".book")) return;
+        /* Enter opens the centre book. Controls outside the shelf keep their own Enter. */
+        if (
+          el?.closest(
+            "a, input, textarea, select, .nav-tag, .theme-toggle, .list-toggle, .centre-logo, .sheet, .contact-sheet, .project-list",
+          )
+        )
+          return;
         event.preventDefault();
         openActive();
       }
