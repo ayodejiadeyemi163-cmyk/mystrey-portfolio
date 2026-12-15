@@ -163,7 +163,7 @@ html.no-scroll body {
   z-index: 5;
   opacity: 0;
   pointer-events: none;
-  clip-path: polygon(908px 547px, 1169px 526px, 1114px 738px, 854px 781px);
+  clip-path: polygon(475px 562px, 967px 557px, 961px 815px, 467px 811px);
 }
 
 .experience[data-diving="1"] .lid {
